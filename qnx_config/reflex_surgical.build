@@ -1,0 +1,37 @@
+###############################################################################
+# ReflexOS — QNX SDP 8.0 System Integration Snippet (reflex_surgical.build)
+#
+# Embeds the 5 ReflexOS Simplex AI Safety services into a QNX 8.0 Image
+# Filesystem (IFS) with strict preemptive real-time priority partitioning.
+###############################################################################
+
+[+script] .reflex-startup = {
+    display_msg "=== Starting ReflexOS QNX 8.0 Simplex AI Safety Stack ==="
+
+    gns &
+    waitfor /dev/name 2
+
+    # 1. Trusted Priority-63 Zeroing Control Barrier Function (ZCBF) Safety Island
+    on -p 63f /data/home/root/reflex/reflex-safety-core &
+
+    # 2. Custom QNX Resource Manager at /dev/surgical_sensor
+    on -p 55f /data/home/root/reflex/dev-surgical-sensor &
+    waitfor /dev/surgical_sensor 5
+
+    # 3. Untrusted Autonomous AI Planner (Kalman Stiffness + MLP Trajectory Policy)
+    on -p 20r /data/home/root/reflex/ai-surgical-planner &
+
+    # 4. Priority-10 Background Compute Stress Generator
+    on -p 10r /data/home/root/reflex/cpu-storm-hog &
+
+    # 5. Priority-15 Non-Interfering Telemetry TCP Bridge (:7070)
+    on -p 15r /data/home/root/reflex/telemetry-bridge &
+
+    display_msg "=== ReflexOS Ready: /dev/surgical_sensor online, TCP :7070 active ==="
+}
+
+[type=link] /bin/reflex-safety-core=/data/home/root/reflex/reflex-safety-core
+[type=link] /bin/dev-surgical-sensor=/data/home/root/reflex/dev-surgical-sensor
+[type=link] /bin/ai-surgical-planner=/data/home/root/reflex/ai-surgical-planner
+[type=link] /bin/cpu-storm-hog=/data/home/root/reflex/cpu-storm-hog
+[type=link] /bin/telemetry-bridge=/data/home/root/reflex/telemetry-bridge
