@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ReflexOS — QNX 8.0 Interactive Surgical Workstation &amp; AI Safety Shield</title>
+  <title>ReflexOS — QNX 8.0 Surgical Teleoperation &amp; Runtime-Assurance Workstation</title>
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <div class="brand-mark">R</div>
+      <div class="brand-mark" aria-hidden="true">R8</div>
       <div>
-        <h1>ReflexOS <span class="muted">// QNX SDP 8.0 Surgical Teleoperation &amp; AI Runtime-Assurance Workstation</span></h1>
-        <p class="subtitle">1 kHz Tremor Cancellation + Zeroing Control Barrier Function (<code>SCHED_FIFO</code> Prio 63) + <code>/dev/surgical_sensor</code> Resource Manager</p>
+        <h1>ReflexOS <span class="muted">/ QNX SDP 8.0 Surgical Runtime-Assurance Workstation</span></h1>
+        <p class="subtitle">1 kHz Tremor Filter + Zeroing Control Barrier Function (<code>SCHED_FIFO</code> Prio 63) + <code>/dev/surgical_sensor</code> Resource Manager</p>
       </div>
     </div>
     <div class="topbar-actions">
@@ -20,9 +20,10 @@
         <span class="dot"></span>
         <span id="connText">CONNECTING TO QNX 8.0 (:7070)...</span>
       </div>
-      <button id="btnAutoDemo" class="btn btn-demo">▶ Auto-Run Clinical Demo</button>
-      <button id="btnCert" class="btn btn-ghost">🛡️ Safety Audit Report</button>
-      <a href="/api/csv" class="btn btn-ghost" title="Download recorded QNX telemetry CSV">CSV</a>
+      <button id="btnAutoDemo" class="btn btn-primary">Run Clinical Sequence</button>
+      <button id="btnCert" class="btn btn-ghost">Safety Audit</button>
+      <a href="/api/csv" class="btn btn-ghost" title="Download recorded QNX telemetry CSV">Export CSV</a>
+      <button id="btnTheme" class="btn btn-ghost" title="Toggle Light / Dark clinical display">Light Theme</button>
     </div>
   </header>
 
@@ -31,22 +32,22 @@
     <span id="demoNarration">Autonomous Neural Trajectory Policy cutting nominally inside QNX ZCBF envelope...</span>
   </div>
 
-  <!-- Why QNX Matters: Live Side-by-Side Non-RTOS vs QNX 8.0 Outcome Strip -->
+  <!-- Live Side-by-Side Contended Non-RTOS vs QNX 8.0 Outcome Strip -->
   <section class="comparison-strip">
     <div id="gposCard" class="comp-card danger-card">
-      <div class="comp-title">❌ UNSHIELDED NON-RTOS TWIN (OS Jitter / Stall)</div>
+      <div class="comp-title">UNSHIELDED CONTENDED TWIN (Low-Priority / Non-RTOS Scheduling Stall)</div>
       <div class="comp-metrics">
-        <span>OS Wakeup Stall: <strong id="valGposStall">18 ms</strong></span>
+        <span>Wakeup Stall: <strong id="valGposStall">18 ms</strong></span>
         <span>Tip Depth: <strong id="valGposDepth">-- mm</strong></span>
-        <span class="perf-pill" id="valGposPerf">ARTERIAL PERFORATIONS: 0</span>
+        <span class="perf-pill" id="valGposPerf">ARTERIAL BREACHES: 0</span>
       </div>
     </div>
     <div class="comp-card qnx-card">
-      <div class="comp-title">✅ QNX SDP 8.0 MICROKERNEL SHIELD (<code>SCHED_FIFO</code> Prio 63)</div>
+      <div class="comp-title">QNX SDP 8.0 MICROKERNEL SHIELD (<code>SCHED_FIFO</code> Prio 63 + <code>mlockall</code>)</div>
       <div class="comp-metrics">
-        <span>Worst-Case Reflex: <strong id="valQnxWorst">-- &micro;s</strong></span>
-        <span>Tremor Filtered: <strong id="valTremorRej">0 &micro;m</strong></span>
-        <span class="safe-pill">ARTERIAL PERFORATIONS: 0 (100% PROTECTED)</span>
+        <span>Peak Reflex: <strong id="valQnxWorst">-- &micro;s</strong></span>
+        <span>Tremor Rejected: <strong id="valTremorRej">0 &micro;m</strong></span>
+        <span class="safe-pill">ARTERIAL BREACHES: 0 (PROTECTED)</span>
       </div>
     </div>
   </section>
@@ -56,58 +57,58 @@
     <section class="panel kinematic-panel">
       <div class="panel-header">
         <div class="mode-switcher">
-          <button id="btnModeAi" class="mode-btn active">🤖 Autonomous AI Co-Pilot</button>
-          <button id="btnModeTeleop" class="mode-btn">🕹️ Surgeon Teleop (Drag Canvas)</button>
-          <button id="btnTremorToggle" class="mode-btn tremor-btn active" title="Toggle 10.5 Hz physiological surgeon hand tremor">✋ 10Hz Tremor: ON</button>
+          <button id="btnModeAi" class="mode-btn active">Autonomous AI Co-Pilot</button>
+          <button id="btnModeTeleop" class="mode-btn">Surgeon Teleop (Drag Canvas)</button>
+          <button id="btnTremorToggle" class="mode-btn tremor-btn active" title="Toggle 10.5 Hz physiological surgeon hand tremor">10Hz Tremor: ON</button>
         </div>
-        <div id="statePill" class="state-pill nominal">NOMINAL AI AUTONOMY</div>
+        <div id="statePill" class="state-pill nominal">NOMINAL OPERATION</div>
       </div>
 
       <div class="canvas-wrap" id="canvasContainer">
         <canvas id="armCanvas"></canvas>
-        <div id="teleopHint" class="canvas-hint">Click or drag anywhere on tissue to teleoperate scalpel — try dragging into the red artery!</div>
+        <div id="teleopHint" class="canvas-hint">Drag on tissue canvas to teleoperate scalpel across the 10.8 mm ZCBF fixture</div>
       </div>
 
       <!-- Simplex AI / Teleop Request vs QNX Safety Gate Comparison Bar -->
       <div class="simplex-bar">
         <div class="simplex-cell">
           <span class="s-label" id="lblInputSource">AI Policy Proposal (Prio 20)</span>
-          <strong class="s-val violet" id="valAiVel">+1.45 mm/s</strong>
+          <strong class="s-val accent-amber" id="valAiVel">+1.45 mm/s</strong>
         </div>
-        <div class="simplex-arrow">&rarr;</div>
+        <div class="simplex-arrow" aria-hidden="true">&rarr;</div>
         <div class="simplex-cell gate">
           <span class="s-label">QNX ZCBF Gate (Prio 63)</span>
-          <strong class="s-val cyan" id="valQnxVel">+1.45 mm/s</strong>
+          <strong class="s-val accent-teal" id="valQnxVel">+1.45 mm/s</strong>
         </div>
         <div class="simplex-cell">
-          <span class="s-label">Kalman Stiffness $\hat{k}$</span>
+          <span class="s-label">Kalman Stiffness</span>
           <strong class="s-val" id="valStiffness">235 mN/mm</strong>
         </div>
         <div class="simplex-cell">
           <span class="s-label">Rogue AI Vetoes</span>
-          <strong class="s-val rose" id="valVetoes">0</strong>
+          <strong class="s-val accent-red" id="valVetoes">0</strong>
         </div>
       </div>
 
       <div class="controls-deck">
-        <button id="btnRogue" class="btn btn-violet">
-          🧠 Hallucinate Rogue AI Dive
-          <small>Non-RTOS perforates vs QNX vetoes!</small>
+        <button id="btnRogue" class="btn btn-control">
+          Inject Rogue AI Dive (+14.5 mm/s)
+          <small>Tests ZCBF veto before 12.0 mm artery</small>
         </button>
-        <button id="btnSpike" class="btn btn-danger">
-          ⚡ Inject 8.5N Vessel Spike
+        <button id="btnSpike" class="btn btn-control btn-danger">
+          Inject 8.5N Vessel Contact Spike
           <small>Writes to /dev/surgical_sensor</small>
         </button>
-        <button id="btnStorm" class="btn btn-warn">
-          🔥 Unleash 100% CPU Storm
-          <small>4 Threads @ SCHED_RR Prio 10</small>
+        <button id="btnStorm" class="btn btn-control btn-warn">
+          Toggle 100% CPU Stress Storm
+          <small>4 Threads @ SCHED_RR Priority 9</small>
         </button>
-        <button id="btnBench" class="btn btn-accent">
-          ⏱️ 1,000&times; MsgSend Bench
-          <small>Measure QNX IPC RTT</small>
+        <button id="btnBench" class="btn btn-control">
+          Run 1,000x MsgSend Benchmark
+          <small>Reset watermarks &amp; measure IPC RTT</small>
         </button>
         <button id="btnReset" class="btn btn-neutral full-span">
-          ↺ Re-Arm Surgical Safety Latch &amp; Clear Non-RTOS Breach Marker
+          Re-Arm Safety Latch &amp; Clear Comparison Breach State
         </button>
       </div>
 
@@ -123,13 +124,13 @@
         <div class="kpi-card highlight">
           <div class="kpi-label">QNX Safety Reflex</div>
           <div class="kpi-value" id="kpiReflex">-- <span class="unit">&micro;s</span></div>
-          <div class="kpi-foot">ClockCycles() • Max: <strong id="kpiMaxReflex">--</strong> &micro;s</div>
+          <div class="kpi-foot">ClockCycles() &bull; Peak: <strong id="kpiMaxReflex">--</strong> &micro;s</div>
         </div>
 
         <div class="kpi-card">
           <div class="kpi-label">1 kHz Timer Jitter (p99)</div>
           <div class="kpi-value" id="kpiJitter">-- <span class="unit">&micro;s</span></div>
-          <div class="kpi-foot">SIGEV_PULSE • Max: <strong id="kpiMaxJitter">--</strong> &micro;s</div>
+          <div class="kpi-foot">SIGEV_PULSE &bull; Peak: <strong id="kpiMaxJitter">--</strong> &micro;s</div>
         </div>
 
         <div class="kpi-card">
@@ -141,15 +142,15 @@
         <div class="kpi-card">
           <div class="kpi-label">Scalpel Tip Force</div>
           <div class="kpi-value" id="kpiForce">-- <span class="unit">N</span></div>
-          <div class="kpi-foot">Peak: <strong id="kpiPeakForce">--</strong> N • Halts: <strong id="kpiHalts">0</strong></div>
+          <div class="kpi-foot">Peak: <strong id="kpiPeakForce">--</strong> N &bull; Halts: <strong id="kpiHalts">0</strong></div>
         </div>
       </div>
 
       <div class="panel chart-panel">
         <div class="panel-header">
           <div>
-            <h2>Deterministic Reaction Latency &amp; Timer Jitter (&micro;s)</h2>
-            <span class="panel-sub">Cyan = Sensor&rarr;ZCBF Reflex (&micro;s) • Amber = |1 kHz Pulse Jitter| (&micro;s) • Red = 100 &micro;s Deadline</span>
+            <h2>Reaction Latency &amp; Timer Jitter (&micro;s)</h2>
+            <span class="panel-sub">Teal = Sensor&rarr;ZCBF Reflex (&micro;s) &bull; Amber = |1 kHz Pulse Jitter| (&micro;s) &bull; Dashed = 100 &micro;s Reference</span>
           </div>
           <span class="mono-tag" id="cpsTag">TSC: -- GHz</span>
         </div>
@@ -161,8 +162,8 @@
       <div class="panel chart-panel">
         <div class="panel-header">
           <div>
-            <h2>Unshielded Input Velocity vs. QNX ZCBF-Approved Velocity (mm/s)</h2>
-            <span class="panel-sub">Violet = Requested AI / Teleop Velocity (mm/s) • Cyan = QNX Priority-63 Safety-Clamped Output (mm/s)</span>
+            <h2>Requested Input Velocity vs. QNX ZCBF-Approved Velocity (mm/s)</h2>
+            <span class="panel-sub">Amber = Untrusted AI / Teleop Request (mm/s) &bull; Teal = QNX Priority-63 Clamped Output (mm/s)</span>
           </div>
           <span class="mono-tag" id="depthTag">CBF Margin: -- mm</span>
         </div>
@@ -188,32 +189,32 @@
           <tbody>
             <tr>
               <td><code>reflex-safety-core</code></td>
-              <td><span class="badge prio-63">SCHED_FIFO • 63</span></td>
-              <td><code>TimerCreate(SIGEV_PULSE)</code> + ZCBF + 1kHz LPF</td>
+              <td><span class="badge prio-63">SCHED_FIFO &bull; 63f</span></td>
+              <td><code>TimerCreate(SIGEV_PULSE)</code> + ZCBF + <code>mlockall</code></td>
               <td id="procSafetyStatus">ARMED (1 kHz)</td>
             </tr>
             <tr>
               <td><code>dev-surgical-sensor</code></td>
-              <td><span class="badge prio-55">SCHED_FIFO • 55</span></td>
+              <td><span class="badge prio-55">SCHED_FIFO &bull; 55f</span></td>
               <td><code>resmgr_attach("/dev/surgical_sensor")</code></td>
               <td>MOUNTED &amp; SAMPLING</td>
             </tr>
             <tr id="aiRow">
               <td><code>ai-surgical-planner</code></td>
-              <td><span class="badge prio-20">SCHED_RR • 20</span></td>
+              <td><span class="badge prio-20">SCHED_RR &bull; 20r</span></td>
               <td><code>devctl()</code> + Kalman + MLP Trajectory AI</td>
               <td id="procAiStatus">KALMAN + MLP (50 Hz)</td>
             </tr>
             <tr>
               <td><code>telemetry-bridge</code></td>
-              <td><span class="badge prio-15">SCHED_RR • 15</span></td>
+              <td><span class="badge prio-15">SCHED_RR &bull; 15r</span></td>
               <td><code>MsgSend</code> + <code>libsocket</code> TCP :7070</td>
               <td>STREAMING (30 Hz)</td>
             </tr>
             <tr id="hogRow">
               <td><code>cpu-storm-hog</code></td>
-              <td><span class="badge prio-10">SCHED_RR • 10</span></td>
-              <td>Preemptible Compute Stress (&times;4)</td>
+              <td><span class="badge prio-10">SCHED_RR &bull; 9r</span></td>
+              <td><code>/reflex_shm</code> Stress (&times;4) + Stall Probe</td>
               <td id="procHogStatus">IDLE (0 iters)</td>
             </tr>
           </tbody>
@@ -228,9 +229,9 @@
       <div class="modal-head">
         <div>
           <h3>Deterministic Runtime-Assurance Telemetry Audit</h3>
-          <p class="panel-sub">QNX 8.0 vs. Non-RTOS Surgical Safety Verification Summary (Research Prototype)</p>
+          <p class="panel-sub">QNX 8.0 vs. Contended Low-Priority Verification Summary (Research Prototype)</p>
         </div>
-        <button id="btnCloseCert" class="btn btn-ghost">✕ Close</button>
+        <button id="btnCloseCert" class="btn btn-ghost">Close</button>
       </div>
       <div class="cert-grid" id="certBody"></div>
     </div>

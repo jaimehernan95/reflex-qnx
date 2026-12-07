@@ -317,7 +317,20 @@ const MIME_TYPES = {
 };
 
 const server = http.createServer((req, res) => {
-  const url = new URL(req.url, `http://${req.headers.host}`);
+  const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+
+  if (url.pathname === '/healthz') {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(
+      JSON.stringify({
+        status: 'ok',
+        service: 'reflex-qnx-workstation',
+        qnx_connected: qnxConnected,
+        mode: qnxConnected ? 'live_qnx_8.0' : 'demo_sandbox'
+      })
+    );
+    return;
+  }
 
   if (url.pathname === '/api/stream') {
     res.writeHead(200, {
@@ -383,7 +396,9 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(safePath).pipe(res);
 });
 
-server.listen(HTTP_PORT, () => {
+const BIND_HOST = process.env.HOST || '0.0.0.0';
+
+server.listen(HTTP_PORT, BIND_HOST, () => {
   console.log(`====================================================================`);
   console.log(` ReflexOS Interactive Surgical Workstation at http://localhost:${HTTP_PORT}`);
   console.log(` Bridging QNX 8.0 Microkernel Target TCP ${QNX_HOST}:${QNX_PORT}`);

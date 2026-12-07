@@ -1,0 +1,38 @@
+=== Cross-Compiled QNX SDP 8.0 ELF Executables ===
+build/x86_64/ai-surgical-planner:  ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=e2a251abd64183eaa7cbfa0757460889, with debug_info, not stripped
+build/x86_64/cpu-storm-hog:        ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=824183954e028dfd50cd29b74c6eb822, with debug_info, not stripped
+build/x86_64/dev-surgical-sensor:  ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=54b360e4e02cac234547ba2bd6074882, with debug_info, not stripped
+build/x86_64/reflex-safety-core:   ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=ba4d2d2da2729358937cbcdd8bc09cf7, with debug_info, not stripped
+build/x86_64/telemetry-bridge:     ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=1dc9d27e6aa20ff918ab0946c1550a66, with debug_info, not stripped
+build/aarch64/ai-surgical-planner: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=860e15ed8d15b95a48115ddbd516540d, with debug_info, not stripped
+build/aarch64/cpu-storm-hog:       ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=cec06f9813c889bfcbb52ddc73085d34, with debug_info, not stripped
+build/aarch64/dev-surgical-sensor: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=03ef7980ca876dbdbaf3fc8ae4907a13, with debug_info, not stripped
+build/aarch64/reflex-safety-core:  ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=f90cc3d5d9a20e57e5fc480ed7e56d74, with debug_info, not stripped
+build/aarch64/telemetry-bridge:    ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=b42fe5ebab12438c74822d76aad8ac7d, with debug_info, not stripped
+
+=== Live QNX SDP 8.0 Target Inspection ===
+QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+--- pidin info ---
+CPU:X86_64 Release:8.0.0  FreeMem:1334MB/1535MB BootTime:Dec 07 00:58:35 UTC 2026
+Processes: 3, Threads: 3
+Processor1: 394802 AMD ?86 F15M107S1 2308MHz FPU 
+Processor2: 394802 AMD ?86 F15M107S1 2308MHz FPU 
+--- Resource Manager & POSIX Shared Memory Nodes ---
+nrw-r--r--  3 root root 48 2026-12-07 01:00 /dev/shmem/reflex_shm
+nrw-rw-rw-  1 root root  0 2026-12-07 01:00 /dev/surgical_sensor
+--- Live /dev/surgical_sensor POSIX Read ---
+{"device":"/dev/surgical_sensor","seq":10662,"force_mn":1638,"tip_x_um":6888,"tip_y_um":9664,"velocity_um_s":450,"arm_state":0,"reaction_ns":40858}
+--- QNX Microkernel Process & Thread Priorities (pidin) ---
+     pid tid name                         prio STATE          Blocked                     
+  815134   1 er/reflex/reflex-safety-core  63f RECEIVE                                    
+  827423   1 r/reflex/dev-surgical-sensor  20r RECEIVE        1                           
+  827423   2 r/reflex/dev-surgical-sensor  55f NANOSLEEP                                  
+  839712   1 r/reflex/ai-surgical-planner  20r NANOSLEEP                                  
+  839713   1 qnxuser/reflex/cpu-storm-hog   9r NANOSLEEP                                  
+  839713   2 qnxuser/reflex/cpu-storm-hog   9r NANOSLEEP                                  
+  839713   3 qnxuser/reflex/cpu-storm-hog   9r NANOSLEEP                                  
+  839713   4 qnxuser/reflex/cpu-storm-hog   9r NANOSLEEP                                  
+  839713   5 qnxuser/reflex/cpu-storm-hog   9r NANOSLEEP                                  
+  839713   6 qnxuser/reflex/cpu-storm-hog   9r NANOSLEEP                                  
+  839715   1 user/reflex/telemetry-bridge  15r SIGWAITINFO                                
+  983068   1 usr/bin/pidin                 10r REPLY          1                           

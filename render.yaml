@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: reflex-qnx-workstation
+    runtime: node
+    plan: free
+    buildCommand: echo "Zero-dependency Node.js host server ready"
+    startCommand: node dashboard/server.mjs
+    healthCheckPath: /healthz
+    envVars:
+      - key: DEMO_SANDBOX
+        value: "true"

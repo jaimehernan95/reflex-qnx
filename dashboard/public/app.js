@@ -122,10 +122,20 @@ btnModeTeleop.addEventListener('click', () => {
 
 btnTremorToggle.addEventListener('click', () => {
   tremorEnabled = tremorEnabled ? 0 : 1;
-  btnTremorToggle.textContent = `✋ 10Hz Tremor: ${tremorEnabled ? 'ON' : 'OFF'}`;
+  btnTremorToggle.textContent = `10Hz Tremor: ${tremorEnabled ? 'ON' : 'OFF'}`;
   btnTremorToggle.classList.toggle('active', Boolean(tremorEnabled));
   sendCmd(`TELEOP ${lastGoalX} ${lastGoalY} ${tremorEnabled}`, true);
 });
+
+const btnTheme = document.getElementById('btnTheme');
+if (btnTheme) {
+  btnTheme.addEventListener('click', () => {
+    const html = document.documentElement;
+    const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    html.setAttribute('data-theme', next);
+    btnTheme.textContent = next === 'light' ? 'Dark Theme' : 'Light Theme';
+  });
+}
 
 function handleCanvasPointer(ev) {
   const rect = armCanvas.getBoundingClientRect();
@@ -196,7 +206,7 @@ function openCertModal() {
   if (!latest) return;
   certBody.innerHTML = `
     <div class="cert-pass">
-      ✓ QNX 8.0 ARTERIAL PERFORATIONS: 0 &nbsp;|&nbsp; UNSHIELDED NON-RTOS PERFORATIONS: ${latest.gpos_perf || 0}
+      QNX 8.0 ARTERIAL BREACHES: 0 &nbsp;|&nbsp; UNSHIELDED CONTENDED BREACHES: ${latest.gpos_perf || 0}
     </div>
     <div class="cert-item">
       <span>RTOS Runtime Target</span>
@@ -327,7 +337,7 @@ function connectStream() {
       valGposStall.textContent = `${d.gpos_stall_ms || (d.storm ? 26 : 18)} ms`;
     }
     valGposDepth.textContent = `${gposDepthMm.toFixed(2)} mm`;
-    valGposPerf.textContent = `ARTERIAL PERFORATIONS: ${d.gpos_perf || 0}`;
+    valGposPerf.textContent = `ARTERIAL BREACHES: ${d.gpos_perf || 0}`;
     gposCard.classList.toggle('breached', gposDepthMm >= 12.0 || (d.gpos_perf || 0) > 0);
 
     valQnxWorst.innerHTML = `${(d.max_reflex_ns / 1000).toFixed(1)} &micro;s`;
@@ -528,7 +538,7 @@ function drawSurgicalArm() {
     ctx.fill();
     ctx.fillStyle = '#fda4af';
     ctx.fillText(
-      gposYUm >= 12000 ? '❌ Non-RTOS: PERFORATED!' : 'Non-RTOS Stall',
+      gposYUm >= 12000 ? 'Contended: BREACHED' : 'Contended Stall',
       gposX + 9,
       Math.min(h - 6, gposY + 3)
     );
@@ -724,8 +734,8 @@ function renderLoop() {
   drawDualSeriesChart(forceCanvas, aiVelHistoryMmS, qnxVelHistoryMmS, {
     minMax: 4.0,
     threshold: 2.6,
-    colorA: '#c084fc',
-    colorB: '#22d3ee',
+    colorA: '#f59e0b',
+    colorB: '#14b8a6',
     decimals: 1
   });
   requestAnimationFrame(renderLoop);

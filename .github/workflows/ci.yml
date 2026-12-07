@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Verify C11 shared protocol header & host JS syntax
+        run: |
+          gcc -fsyntax-only -Wall -Wextra -std=gnu11 include/reflex_protocol.h
+          node --check dashboard/server.mjs
+          node --check dashboard/public/app.js
+          bash -n scripts/qnx_docker_build.sh
+          bash -n scripts/setup_and_boot_qemu.sh
+          bash -n scripts/deploy_and_run.sh
+          bash -n scripts/install_qnx800_cli.sh
+
+      - name: Validate SVG & Markdown assets
+        run: |
+          python3 -c '
+          import xml.etree.ElementTree as ET
+          tree = ET.parse("docs/assets/demo.svg")
+          svg_text = open("docs/assets/demo.svg").read()
+          assert "<script" not in svg_text and "foreignObject" not in svg_text
+          print("SVG validated:", tree.getroot().tag)
+          '
+
+      - name: Smoke-test Workstation Server (/healthz, /api/cmd, /api/csv)
+        run: |
+          PORT=3099 node dashboard/server.mjs &
+          SRV_PID=$!
+          trap "kill $SRV_PID 2>/dev/null || true" EXIT
+          sleep 1
+          curl -fsS http://127.0.0.1:3099/healthz | grep -q '"status":"ok"'
+          curl -fsS http://127.0.0.1:3099/ | grep -q 'ReflexOS'
+          curl -fsS -X POST http://127.0.0.1:3099/api/cmd \
+            -H "Content-Type: application/json" \
+            -d '{"cmd":"AI_ROGUE"}' | grep -q '"ok":true'
+          curl -fsS http://127.0.0.1:3099/api/csv | head -n 1 | grep -q 'timestamp_ms'

@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img" aria-label="ReflexOS QNX SDP 8.0 Simplex Runtime-Assurance Architecture Animation">
+  <style>
+    .bg { fill: #0b0f14; }
+    .card { fill: #111720; stroke: #1f2937; stroke-width: 1.2; }
+    .card-safe { fill: #0f1b1d; stroke: #0d9488; stroke-width: 1.6; }
+    .card-danger { fill: #1b1215; stroke: #dc2626; stroke-width: 1.2; }
+    .title { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 700; fill: #e5e7eb; }
+    .sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 11px; fill: #94a3b8; }
+    .kpi { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 18px; font-weight: 700; fill: #2dd4bf; }
+    .kpi-bad { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 18px; font-weight: 700; fill: #f87171; }
+    .tag { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; font-weight: 600; fill: #2dd4bf; }
+    .tag-amber { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; font-weight: 600; fill: #fbbf24; }
+    .wire { stroke: #334155; stroke-width: 1.5; fill: none; }
+    .wire-ipc { stroke: #0d9488; stroke-width: 2; stroke-dasharray: 6 5; fill: none; animation: flow 1.2s linear infinite; }
+    .wire-ai { stroke: #d97706; stroke-width: 2; stroke-dasharray: 5 5; fill: none; animation: flow 1.6s linear infinite; }
+    .scalpel-qnx { stroke: #2dd4bf; stroke-width: 3.5; stroke-linecap: round; animation: qnxProbe 4s ease-in-out infinite; }
+    .scalpel-bad { stroke: #f87171; stroke-width: 2.5; stroke-dasharray: 4 3; animation: badPlunge 4s ease-in-out infinite; }
+    .pulse-ring { fill: none; stroke: #2dd4bf; stroke-width: 2; animation: ringPulse 4s ease-out infinite; }
+    @keyframes flow { to { stroke-dashoffset: -22; } }
+    @keyframes qnxProbe {
+      0%, 100% { transform: translateY(0px); }
+      45%, 65% { transform: translateY(34px); }
+      80% { transform: translateY(-6px); }
+    }
+    @keyframes badPlunge {
+      0%, 100% { transform: translateY(0px); opacity: 0.45; }
+      50%, 70% { transform: translateY(72px); opacity: 1; }
+    }
+    @keyframes ringPulse {
+      0%, 42% { opacity: 0; r: 4; }
+      50% { opacity: 0.95; r: 8; }
+      75%, 100% { opacity: 0; r: 28; }
+    }
+  </style>
+
+  <rect class="bg" width="960" height="360" rx="10" />
+
+  <!-- Top Header Strip -->
+  <rect x="20" y="16" width="920" height="38" rx="6" class="card" />
+  <text x="36" y="40" class="title">REFLEXOS // QNX SDP 8.0 SIMPLEX RUNTIME-ASSURANCE WORKSTATION</text>
+  <text x="695" y="39" class="tag">LIVE TARGET: QNX 8.0.0 x86_64 + aarch64</text>
+
+  <!-- Left Column: Untrusted AI + Resource Manager + Stress -->
+  <rect x="20" y="70" width="250" height="78" rx="6" class="card" />
+  <text x="34" y="93" class="title">dev-surgical-sensor</text>
+  <text x="34" y="111" class="tag">SCHED_FIFO Prio 55f | Resource Manager</text>
+  <text x="34" y="131" class="sub">/dev/surgical_sensor (read / write / devctl)</text>
+
+  <rect x="20" y="164" width="250" height="78" rx="6" class="card" />
+  <text x="34" y="187" class="title">ai-surgical-planner</text>
+  <text x="34" y="205" class="tag-amber">SCHED_RR Prio 20r | Untrusted AI</text>
+  <text x="34" y="225" class="sub">1D Kalman Stiffness + 2-Layer tanh MLP</text>
+
+  <rect x="20" y="258" width="250" height="82" rx="6" class="card" />
+  <text x="34" y="281" class="title">cpu-storm-hog + /reflex_shm</text>
+  <text x="34" y="299" class="sub">SCHED_RR Prio 9r (4x CPU Stress + Probe)</text>
+  <text x="34" y="322" class="kpi-bad">22.02 ms Contended Stall</text>
+
+  <!-- Center Column: QNX Priority-63 Safety Island -->
+  <path d="M 270 109 L 335 155" class="wire-ipc" />
+  <path d="M 270 203 L 335 190" class="wire-ai" />
+  <path d="M 270 298 L 335 230" class="wire" />
+
+  <rect x="335" y="96" width="275" height="244" rx="8" class="card-safe" />
+  <text x="352" y="122" class="title">reflex-safety-core</text>
+  <text x="352" y="141" class="tag">SCHED_FIFO Prio 63f | _NTO_CHF_FIXED_PRIORITY</text>
+  <text x="352" y="164" class="sub">1. mlockall(MCL_CURRENT | MCL_FUTURE)</text>
+  <text x="352" y="184" class="sub">2. TimerCreate(CLOCK_MONOTONIC, 1 kHz)</text>
+  <text x="352" y="204" class="sub">3. 10.5 Hz Hand-Tremor LPF Filter</text>
+  <text x="352" y="224" class="sub">4. Zeroing Control Barrier h(y) &gt;= 0</text>
+  <text x="352" y="244" class="sub">5. _PULSE_CODE_DISCONNECT Fail-Safe</text>
+
+  <rect x="352" y="264" width="241" height="58" rx="5" class="card" />
+  <text x="366" y="284" class="sub">ClockCycles() Sensor-to-Actuator Reflex</text>
+  <text x="366" y="309" class="kpi">9.44 us best | 54.5 us storm</text>
+
+  <!-- Right Column: Tissue Boundary & Outcome Proof -->
+  <path d="M 610 185 L 660 185" class="wire-ipc" />
+
+  <rect x="660" y="70" width="280" height="270" rx="8" class="card" />
+  <text x="678" y="95" class="title">Vascular Safety Boundary Proof</text>
+  <text x="678" y="113" class="sub">Teal = QNX 63f Shield | Red = Contended Stall</text>
+
+  <!-- Tissue Cross-Section -->
+  <rect x="678" y="195" width="244" height="45" fill="#162231" />
+  <line x1="678" y1="195" x2="922" y2="195" stroke="#64748b" stroke-width="1" />
+  <text x="686" y="211" class="sub">Tissue Layer (4.0 - 10.8 mm)</text>
+
+  <!-- 10.8 mm ZCBF Shield -->
+  <rect x="678" y="240" width="244" height="32" fill="#0d292a" />
+  <line x1="678" y1="240" x2="922" y2="240" stroke="#2dd4bf" stroke-width="1.8" stroke-dasharray="6 4" />
+  <text x="686" y="259" class="tag">QNX ZCBF SHIELD h(y)=0 (10.8 mm)</text>
+
+  <!-- 12.0 mm Carotid Artery -->
+  <rect x="678" y="272" width="244" height="52" rx="4" class="card-danger" />
+  <line x1="678" y1="272" x2="922" y2="272" stroke="#dc2626" stroke-width="1.8" />
+  <text x="686" y="292" class="kpi-bad" style="font-size:12px;">CAROTID ARTERY (12.0 mm)</text>
+  <text x="686" y="311" class="sub">QNX Breaches: 0 | Contended: BREACHED</text>
+
+  <!-- Animated Scalpels -->
+  <g>
+    <line x1="755" y1="145" x2="755" y2="205" class="scalpel-qnx" />
+    <circle cx="755" cy="239" r="6" class="pulse-ring" />
+  </g>
+  <g>
+    <line x1="845" y1="145" x2="845" y2="205" class="scalpel-bad" />
+  </g>
+</svg>

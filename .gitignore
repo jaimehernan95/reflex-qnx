@@ -1,4 +1,27 @@
+# OS & Editor
 .DS_Store
-node_modules/
-*.log
+Thumbs.db
+.idea/
+.vscode/
+
+# Secrets & Local Env
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Build Outputs & Caches
+build/
+dist/
 *.o
+*.out
+*.so
+*.a
+node_modules/
+__pycache__/
+.venv/
+
+# Runtime Logs
+*.log
+!benchmarks/*.log
